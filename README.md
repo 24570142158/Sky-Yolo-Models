@@ -11,6 +11,21 @@
 - **自动下载**：按 [Sky-Yolo 运行说明](https://github.com/24570142158/Sky-Yolo#独立运行) 启动程序。首次推理时，如果缺少 `sky.onnx`，程序会下载 v1.0.0 并校验 SHA-256。
 - **离线使用**：提前下载 `sky.onnx`，放到 Sky-Yolo 代码仓库根目录，与 `detect.py` 同级。程序会直接使用已有文件，不会自动覆盖。
 
+## 数据集
+
+点击下图打开 **Sky 1** 的交互预览，或在 [Ultralytics 上查看完整数据集](https://platform.ultralytics.com/eleven-shoe/datasets/sky-1)。
+
+<a href="https://platform.ultralytics.com/embed/eleven-shoe/datasets/sky-1"><img src="https://platform.ultralytics.com/eleven-shoe/datasets/sky-1/opengraph-image-103zbc?395495d198b7e045" width="480" alt="打开 Sky 1 数据集交互预览"></a>
+
+<details>
+<summary>在网页中嵌入数据集预览</summary>
+
+```html
+<iframe src="https://platform.ultralytics.com/embed/eleven-shoe/datasets/sky-1" width="480" height="320" frameborder="0" style="border-radius:12px"></iframe>
+```
+
+</details>
+
 ## 检测类别
 
 | 类别 ID | 模型标签（区分大小写） | 中文名称 |
