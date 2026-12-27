@@ -1,6 +1,6 @@
 # Sky-Yolo Models
 
-本仓库通过 [GitHub Releases](https://github.com/24570142158/Sky-Yolo-Models/releases) 发布《光·遇》目标检测模型。v2.1.5 包含 7 个类别，输入尺寸固定为 **1280 × 1280**。实时检测、单图推理和 Python 接口见 [Sky-Yolo](https://github.com/24570142158/Sky-Yolo)。
+本仓库通过 [GitHub Releases](https://github.com/24570142158/Sky-Yolo-Models/releases) 发布《光·遇》目标检测模型。v2.1.5 减少了将部分先祖或地标误判为玩家的情况。模型包含 7 个类别，输入尺寸固定为 **1280 × 1280**。实时检测、单图推理和 Python 接口见 [Sky-Yolo](https://github.com/24570142158/Sky-Yolo)。
 
 ## 下载与使用
 
