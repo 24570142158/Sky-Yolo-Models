@@ -4,11 +4,13 @@
 
 ## 下载与使用
 
-| 版本 | 模型文件 | 类别数 | 输出形状 |
-| --- | --- | --- | --- |
-| [v2.1.5](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v2.1.5) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1.5/sky.onnx) | 7（含玩家） | `[1, 11, 33600]` |
-| [v2.1](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v2.1) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1/sky.onnx) | 8（含玩家和未命名类别） | `[1, 12, 33600]` |
-| [v1.2](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v1.2) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v1.2/sky.onnx) | 6 | `[1, 10, 33600]` |
+| 版本 | 原版模型 | 1280 × 768 RGB | 类别数 | 原版输出形状 |
+| --- | --- | --- | --- | --- |
+| [v2.1.5](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v2.1.5) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1.5/sky.onnx) | [下载 RGB](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1.5/sky-1280x768-rgb-v2.1.5.onnx) | 7（含玩家） | `[1, 11, 33600]` |
+| [v2.1](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v2.1) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1/sky.onnx) | [下载 RGB](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1/sky-1280x768-rgb-v2.1.onnx) | 8（含玩家和未命名类别） | `[1, 12, 33600]` |
+| [v1.2](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v1.2) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v1.2/sky.onnx) | [下载 RGB](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v1.2/sky-1280x768-rgb-v1.2.onnx) | 6 | `[1, 10, 33600]` |
+
+**使用 RGB 模型** 下载对应版本的 RGB 文件，将其改名为 `sky-1280x768-rgb.onnx`，放到与 `yolo_runtime.py` 同级的目录。切换版本时请一并更换 RGB 文件。各版本的发行说明列出了原版和 RGB 版的 SHA-256。
 
 **使用 v2.1.5** 请下载上表中的七类 `sky.onnx`，放到 [Sky-Yolo](https://github.com/24570142158/Sky-Yolo) 根目录，与 `detect.py` 同级。如果已有同名文件，可先将旧文件改名备份。在 DirectML 后端使用 `--yolo-model original` 可加载原版模型。默认的 `auto` 模式优先使用转换后的 RGB 文件。
 
@@ -39,6 +41,12 @@ python .\convert.py .\sky.onnx -o .\output\sky-1280x768-rgb.onnx
 使用 v2.1.5 时，转换结果的 SHA-256 为 `0d2cb11d29834974139c25d537133e2d143f1dcb20f95f6261f475f800919424`。
 
 运行 `python -B test_convert.py` 可检查转换结果和文件保护行为。测试可读取仓库根目录的 `sky.onnx`（v2.1.5）及 `sky-v1.0.0.onnx`（v1.2），缺少对应样本时会跳过。转换逻辑参考 [Sky-Yolo 的 model_assets.py](https://github.com/24570142158/Sky-Yolo/blob/8cf039463131d9c7fece51cd23c55fee10914199/model_assets.py)。
+
+### 自动发布 RGB 模型
+
+发布新版本时，先在草稿中上传原版 `sky.onnx`，再发布。建议从包含工作流的 `main` 创建标签。[Release RGB models](https://github.com/24570142158/Sky-Yolo-Models/actions/workflows/release-rgb.yml) 在发布或编辑发行版时检查该版本，每小时的第 13、43 分钟还会检查全部已发布版本，补处理稍后上传的附件和旧标签。也可以在 **Run workflow** 中指定标签，留空检查全部版本。
+
+当 `sky.onnx` 是唯一的 ONNX 附件时，工作流使用 `main` 上的 [convert.py](convert.py) 转换，检查类别、输出形状并运行一次 CPU 推理，再上传 `sky-1280x768-rgb-<标签>.onnx`。原文件始终保留。若已有对应 RGB 文件和匹配的校验值，工作流会跳过该版本。若原版或 RGB 校验值发生变化，工作流会报错并保留现有附件。建议为新权重创建新版本。
 
 ## 数据集
 
