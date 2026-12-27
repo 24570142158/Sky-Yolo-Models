@@ -1,18 +1,18 @@
 # Sky-Yolo Models
 
-本仓库通过 [GitHub Releases](https://github.com/24570142158/Sky-yolo-models/releases) 发布《光·遇》目标检测模型。v1.1.1 包含 8 个类别，输入尺寸固定为 **1280 × 1280**。实时检测、单图推理和 Python 接口见 [Sky-Yolo](https://github.com/24570142158/Sky-Yolo)。
+本仓库通过 [GitHub Releases](https://github.com/24570142158/Sky-Yolo-Models/releases) 发布《光·遇》目标检测模型。v2.1.5 包含 7 个类别，输入尺寸固定为 **1280 × 1280**。实时检测、单图推理和 Python 接口见 [Sky-Yolo](https://github.com/24570142158/Sky-Yolo)。
 
 ## 下载与使用
 
 | 版本 | 模型文件 | 类别数 | 输出形状 |
 | --- | --- | --- | --- |
-| [v1.1.1](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v1.1.1) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v1.1.1/sky.onnx) | 8（含未命名类别） | `[1, 12, 33600]` |
-| [v1.1.0](https://github.com/24570142158/Sky-yolo-models/releases/tag/v1.1.0) | [下载 sky.onnx](https://github.com/24570142158/Sky-yolo-models/releases/download/v1.1.0/sky.onnx) | 7（新增玩家） | `[1, 11, 33600]` |
-| [v1.0.0](https://github.com/24570142158/Sky-yolo-models/releases/tag/v1.0.0) | [下载 sky.onnx](https://github.com/24570142158/Sky-yolo-models/releases/download/v1.0.0/sky.onnx) | 6 | `[1, 10, 33600]` |
+| [v2.1.5](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v2.1.5) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1.5/sky.onnx) | 7（含玩家） | `[1, 11, 33600]` |
+| [v2.1](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v2.1) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v2.1/sky.onnx) | 8（含玩家和未命名类别） | `[1, 12, 33600]` |
+| [v1.2](https://github.com/24570142158/Sky-Yolo-Models/releases/tag/v1.2) | [下载 sky.onnx](https://github.com/24570142158/Sky-Yolo-Models/releases/download/v1.2/sky.onnx) | 6 | `[1, 10, 33600]` |
 
-**使用 v1.1.1** 请下载上表中的八类 `sky.onnx`，放到 [Sky-Yolo](https://github.com/24570142158/Sky-Yolo) 根目录，与 `detect.py` 同级。如果已有同名文件，可先将旧文件改名备份。在 DirectML 后端使用 `--yolo-model original` 可加载原版模型。默认的 `auto` 模式优先使用转换后的 RGB 文件。
+**使用 v2.1.5** 请下载上表中的七类 `sky.onnx`，放到 [Sky-Yolo](https://github.com/24570142158/Sky-Yolo) 根目录，与 `detect.py` 同级。如果已有同名文件，可先将旧文件改名备份。在 DirectML 后端使用 `--yolo-model original` 可加载原版模型。默认的 `auto` 模式优先使用转换后的 RGB 文件。
 
-[Sky-Yolo 的自动下载逻辑](https://github.com/24570142158/Sky-Yolo/blob/8cf039463131d9c7fece51cd23c55fee10914199/model_assets.py) 在需要原版且本地缺少该文件时下载 v1.0.0，不会覆盖已有的 `sky.onnx`。
+[Sky-Yolo 的自动下载逻辑](https://github.com/24570142158/Sky-Yolo/blob/8cf039463131d9c7fece51cd23c55fee10914199/model_assets.py) 使用旧版下载地址。若自动下载失败，请从上表下载对应的 `sky.onnx`。原六类模型现为 v1.2。
 
 ## 转换为 1280 × 768 RGB 模型
 
@@ -27,7 +27,7 @@ python .\convert.py .\sky.onnx -o .\output\sky-1280x768-rgb.onnx
 
 省略 `-o` 时，工具在输入文件旁生成 `sky-1280x768-rgb.onnx`。已有相同文件会直接复用，已有不同文件会停止转换。接入 Sky-Yolo 时，将生成的文件放到与 `yolo_runtime.py` 同级的目录。
 
-[转换脚本](convert.py) 适用于与本仓库模型同结构的静态 YOLO26n FP16 单文件 ONNX。已验证 v1.0.0 和 v1.1.1。脚本会检查输入输出、类别元数据、注意力层及网格常量，保留训练权重和类别。六类模型转换后仍为六类。不直接支持 `.pt`、动态尺寸或内置 NMS 的模型。
+[转换脚本](convert.py) 适用于与本仓库模型同结构的静态 YOLO26n FP16 单文件 ONNX。已验证 v1.2、v2.1 和 v2.1.5。脚本会检查输入输出、类别元数据、注意力层及网格常量，保留训练权重和类别。六类模型转换后仍为六类。不直接支持 `.pt`、动态尺寸或内置 NMS 的模型。
 
 | 项目 | 转换后 |
 | --- | --- |
@@ -36,9 +36,9 @@ python .\convert.py .\sky.onnx -o .\output\sky-1280x768-rgb.onnx
 | 输出 `output0` | `float32 [1, 4 + 类别数, 20160]`，仍需解码和 NMS |
 
 映射回 1280 × 720 画面时，纵坐标需减去 24。Sky-Yolo 的 `RgbDetector` 已处理该偏移。
-使用 v1.1.1 时，转换结果的 SHA-256 为 `8d6fa6f6d5e5fbad661ad0947563013516c741a92670f266cd083946c8198416`。
+使用 v2.1.5 时，转换结果的 SHA-256 为 `0d2cb11d29834974139c25d537133e2d143f1dcb20f95f6261f475f800919424`。
 
-运行 `python -B test_convert.py` 可检查转换结果和文件保护行为。测试可读取仓库根目录的 `sky.onnx`（v1.1.1）及 `sky-v1.0.0.onnx`（v1.0.0），缺少对应样本时会跳过。转换逻辑参考 [Sky-Yolo 的 model_assets.py](https://github.com/24570142158/Sky-Yolo/blob/8cf039463131d9c7fece51cd23c55fee10914199/model_assets.py)。
+运行 `python -B test_convert.py` 可检查转换结果和文件保护行为。测试可读取仓库根目录的 `sky.onnx`（v2.1.5）及 `sky-v1.0.0.onnx`（v1.2），缺少对应样本时会跳过。转换逻辑参考 [Sky-Yolo 的 model_assets.py](https://github.com/24570142158/Sky-Yolo/blob/8cf039463131d9c7fece51cd23c55fee10914199/model_assets.py)。
 
 ## 数据集
 
@@ -65,15 +65,15 @@ python .\convert.py .\sky.onnx -o .\output\sky-1280x768-rgb.onnx
 | 3 | `season_candle` | 季节蜡烛 |
 | 4 | `Interaction` | 交互标志 |
 | 5 | `fire_candle` | 火焰蜡烛 |
-| 6 | `player` | 玩家（v1.1.0 新增） |
-| 7 | `class0` | 未命名类别（v1.1.1 新增） |
+| 6 | `player` | 玩家（v2.1 新增） |
+| 7 | `class0` | 未命名类别（仅 v2.1） |
 
-## v1.1.1 原版模型输入与输出
+## v2.1.5 原版模型输入与输出
 
 | 方向 | 张量名称 | 数据类型 | 形状 | 含义 |
 | --- | --- | --- | --- | --- |
 | 输入 | `images` | `float32` | `[1, 3, 1280, 1280]` | 单张 RGB 图像，按 NCHW 排列 |
-| 输出 | `output0` | `float32` | `[1, 12, 33600]` | 33,600 个候选框，每个框包含 4 个位置参数和 8 个类别分数 |
+| 输出 | `output0` | `float32` | `[1, 11, 33600]` | 33,600 个候选框，每个框包含 4 个位置参数和 7 个类别分数 |
 
 ### 图像预处理
 
@@ -82,7 +82,7 @@ python .\convert.py .\sky.onnx -o .\output\sky-1280x768-rgb.onnx
 
 ### 检测框解码
 
-`output0[0, :, i]` 表示第 `i` 个候选框。前 4 个值依次为中心点横坐标、中心点纵坐标、宽度和高度。后 8 个值按上表的类别 ID 排列，最高分对应预测类别及其置信度。
+`output0[0, :, i]` 表示第 `i` 个候选框。前 4 个值依次为中心点横坐标、中心点纵坐标、宽度和高度。后 7 个值按上表的类别 ID 0–6 排列，最高分对应预测类别及其置信度。
 
 [配套推理代码](https://github.com/24570142158/Sky-Yolo/blob/main/detect.py) 默认使用 `0.25` 的置信度阈值筛选候选框，再按类别执行非极大值抑制（NMS），IoU 阈值为 `0.50`。最后减去补边偏移，再除以缩放比例，将检测框映射回原图。
 
@@ -94,19 +94,19 @@ python .\convert.py .\sky.onnx -o .\output\sky-1280x768-rgb.onnx
 Get-FileHash -LiteralPath .\sky.onnx -Algorithm SHA256
 ```
 
-v1.1.1（5,244,853 字节）
+v2.1.5（5,085,232 字节）
+
+```text
+359005134bf2ff83b147fa709a18929e778c506a7db457876824eddc88788716
+```
+
+v2.1（5,244,853 字节）
 
 ```text
 5eadb9137a0330122f72cb34c6de7d72157f9dc484a02931b3cf5fb213cc51e8
 ```
 
-v1.1.0（5,244,501 字节）
-
-```text
-5f9cf1b1b8c72a50ee65bdebdd78e2913dd29fa73688f9f316142e2c1f7eb198
-```
-
-v1.0.0（5,243,973 字节）
+v1.2（5,243,973 字节）
 
 ```text
 9277f27fc17fa0ca4284190e0e03027b1f73a5a72de0b5b971675ab0f2063a56
