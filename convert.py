@@ -22,12 +22,50 @@ def constants(height):
         strides.append(np.full((1, x.size), stride))
     grid = np.concatenate(centers, axis=1)[None]
     return {
-        "/model.10/m/m.0/attn/Constant_output_0": [1, 2, 128, height // 32 * 40],
-        "/model.10/m/m.0/attn/Constant_3_output_0": [1, 128, height // 32, 40],
-        "/model.23/Constant_12_output_0": grid,
-        "/model.23/Constant_13_output_0": grid,
-        "/model.23/Constant_15_output_0": np.concatenate(strides, axis=1),
+        "tokens": np.array([1, 2, 128, height // 32 * 40]),
+        "spatial": np.array([1, 128, height // 32, 40]),
+        "grid": grid,
+        "strides": np.concatenate(strides, axis=1),
     }
+
+
+def resize_constants(graph):
+    # Exporters may renumber initializers and merge identical box grids.
+    original, target = constants(1280), constants(768)
+    tensors = {t.name: t for t in graph.initializer}
+    updates = {}
+    found = set()
+    for node in graph.node:
+        if node.op_type == "Reshape" and "/attn/" in node.name:
+            inputs = node.input[1:2]
+            roles = ("tokens", "spatial")
+        elif node.op_type in ("Add", "Sub", "Mul"):
+            inputs = node.input
+            roles = ("strides",) if node.op_type == "Mul" else ("grid",)
+        else:
+            continue
+        for name in inputs:
+            tensor = tensors.get(name)
+            if tensor is None:
+                continue
+            for role in roles:
+                expected = original[role]
+                if tuple(tensor.dims) != expected.shape:
+                    continue
+                value = numpy_helper.to_array(tensor)
+                if not np.array_equal(value, expected):
+                    continue
+                updates[name] = (role, value.dtype)
+                found.add((node.op_type, role))
+                break
+
+    required = {("Reshape", "tokens"), ("Reshape", "spatial"),
+                ("Sub", "grid"), ("Add", "grid"), ("Mul", "strides")}
+    if missing := required - found:
+        details = ", ".join(f"{op}/{role}" for op, role in sorted(missing))
+        raise ValueError(f"原模型的形状或网格常量不匹配，已停止转换 ({details})")
+    for name, (role, dtype) in updates.items():
+        tensors[name].CopyFrom(numpy_helper.from_array(target[role].astype(dtype, copy=False), name))
 
 
 def shape(value):
@@ -62,16 +100,7 @@ def check_source(model):
 def build_rgb(model):
     names = check_source(model)
     g = model.graph
-    weights = {t.name: t for t in g.initializer}
-    target = constants(768)
-    for name, expected in constants(1280).items():
-        if name not in weights:
-            raise ValueError(f"不兼容的网络结构，缺少 {name}")
-        tensor = weights[name]
-        original = numpy_helper.to_array(tensor)
-        if not np.array_equal(original, expected):
-            raise ValueError(f"原模型的形状或网格常量不匹配，已停止转换 {name}")
-        tensor.CopyFrom(numpy_helper.from_array(np.asarray(target[name], dtype=original.dtype), name))
+    resize_constants(g)
 
     # Some FP16 exports place this Cast after the nodes that use it.
     cast = next((n for n in g.node if n.name == "graph_input_cast0"), None)

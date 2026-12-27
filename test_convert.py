@@ -6,9 +6,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import numpy as np
 import onnx
 
-from convert import FILENAME, build_rgb, convert, shape
+from convert import FILENAME, build_rgb, constants, convert, resize_constants, shape
 
 ROOT = Path(__file__).resolve().parent
 ORIGINAL = ROOT / "sky.onnx"
@@ -25,6 +26,25 @@ class ConversionTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.output = Path(temp.name) / "中文 路径" / FILENAME
         self.enterContext(redirect_stdout(StringIO()))
+
+    def test_renamed_shapes_and_shared_grid(self):
+        # These inputs use arbitrary names, without relying on a local checkpoint.
+        expected = constants(1280)
+        weights = [onnx.numpy_helper.from_array(value, "new_" + role)
+                   for role, value in expected.items()]
+        node = onnx.helper.make_node
+        nodes = [
+            node("Reshape", ["qkv", "new_tokens"], ["q"], name="/attn/Reshape"),
+            node("Reshape", ["q", "new_spatial"], ["features"], name="/attn/Reshape_1"),
+            node("Sub", ["new_grid", "left"], ["lo"]),
+            node("Add", ["right", "new_grid"], ["hi"]),
+            node("Mul", ["boxes", "new_strides"], ["out"]),
+        ]
+        graph = onnx.helper.make_graph(nodes, "shared", [], [], initializer=weights)
+        resize_constants(graph)
+        result = {t.name: onnx.numpy_helper.to_array(t) for t in graph.initializer}
+        for role, value in constants(768).items():
+            np.testing.assert_array_equal(result["new_" + role], value)
 
     @unittest.skipUnless(ORIGINAL.is_file(), "需要原版 sky.onnx")
     def test_reference_and_protection(self):
@@ -51,7 +71,7 @@ class ConversionTests(unittest.TestCase):
     @unittest.skipUnless(ORIGINAL.is_file(), "需要原版 sky.onnx")
     def test_invalid_constants(self):
         model = onnx.load(ORIGINAL)
-        item = next(t for t in model.graph.initializer if t.name == "/model.23/Constant_15_output_0")
+        item = next(t for t in model.graph.initializer if list(t.dims) == [1, 33600])
         item.ClearField("raw_data")
         item.dims[:] = [1]
         item.int32_data.append(0)
